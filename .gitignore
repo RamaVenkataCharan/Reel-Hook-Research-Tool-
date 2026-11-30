@@ -3,8 +3,20 @@ node_modules/
 data/
 .env
 .env.local
+.env.*.local
 coverage/
 *.log
 *.traineddata
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# Python / FastAPI worker
+worker/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Customer discovery private notes & outreach
+docs/phase0/outreach-list.md
+docs/phase0/private/
