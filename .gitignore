@@ -20,3 +20,6 @@ __pycache__/
 # Customer discovery private notes & outreach
 docs/phase0/outreach-list.md
 docs/phase0/private/
+
+# Phase 2 user-recorded video fixtures (never commit video files)
+worker/tests/fixtures/

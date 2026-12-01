@@ -48,9 +48,9 @@ The `/worker` service is managed with [`uv`](https://docs.astral.sh/uv/) (Python
      ```bash
      npm run dev
      ```
-   - **FastAPI worker (`http://localhost:8000`):**
+   - **FastAPI worker (`http://127.0.0.1:8000`):**
      ```bash
-     uv run --directory worker uvicorn app.main:app --reload --port 8000
+     uv run --directory worker uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
      ```
 3. **Run worker tests and linter:**
    ```bash
@@ -58,7 +58,16 @@ The `/worker` service is managed with [`uv`](https://docs.astral.sh/uv/) (Python
    uv run --directory worker ruff check .
    ```
 
-> **Security note:** The `/health` endpoint currently returns `ffmpeg_on_path` and `database_configured` for local dev diagnostics. **Remove or protect those fields before any public deployment.**
+> **Security notes:**
+> - Bind `uvicorn` to `127.0.0.1` in development and set `WORKER_SHARED_SECRET` in `.env`. Both `POST /analyze` and `POST /permalink` require the `X-Worker-Secret` header.
+> - The `/health` endpoint currently returns `ffmpeg_on_path` and `database_configured` for local dev diagnostics. **Remove or protect those fields before any public deployment.**
+> - Worker logs only record request IDs, timings, sizes, and error types — never transcripts, captions, OCR text, or API keys.
+
+### Phase 2 Configuration Notes (`Gemini`, `TESSDATA_PREFIX`, `faster-whisper`)
+
+- **Gemini Free-Tier Data Terms Caution**: Primary classification uses Gemini (`GEMINI_MODEL`, configurable in `.env`, never hardcoded) behind a swappable `HookClassifier` interface. **Before processing any real users' content, check Google's current Gemini API data-usage terms**: free-tier API requests may be used by Google to improve its products. Only submit your own test clips while on the free tier, move to a paid billing tier before processing user data, and keep the Privacy Policy aligned.
+- **`faster-whisper` CPU Model (`WHISPER_MODEL_SIZE=small`)**: Uses `small` with `int8` quantization on CPU (`compute_type="int8"`, `vad_filter=True`) for automatic English/Hindi/Hinglish language detection. Override via `WHISPER_MODEL_SIZE` (`tiny`/`base`/`medium`) in `.env`.
+- **Tesseract Language Packs (`eng`, `hin`, `tel`) on Windows**: Set `TESSDATA_PREFIX=C:\tessdata` (with `eng.traineddata`, `hin.traineddata`, and `tel.traineddata` downloaded from `tesseract-ocr/tessdata_fast`). The worker automatically reads `TESSDATA_PREFIX` from the environment.
 
 ### Installing FFmpeg on Windows (for Phase 2 media extraction)
 
